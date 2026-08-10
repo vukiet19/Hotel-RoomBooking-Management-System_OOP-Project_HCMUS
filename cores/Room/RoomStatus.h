@@ -3,7 +3,6 @@
 enum RoomStatus
 {
     Available,
-    Reserved,
     Occupied,
     Maintenance
 };

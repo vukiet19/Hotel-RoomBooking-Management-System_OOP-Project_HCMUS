@@ -33,8 +33,7 @@ StandardRoomBooking::~StandardRoomBooking()
         }
 
         // không set khi chưa maintenance xong vì có thể phòng dơ chẳng hạn
-        if (this->room->getStatus() == RoomStatus::Occupied ||
-            this->room->getStatus() == RoomStatus::Reserved)
+        if (this->room->getStatus() == RoomStatus::Occupied)
         {
             this->room->setStatus(RoomStatus::Available);
         }
@@ -142,17 +141,11 @@ StandardRoomBooking::StandardRoomBooking(Customer *c, Room *r, QDateTime in,
     if (this->depositAmount > 0.00)
     {
         this->depositStatus = DepositStatus::HELD;
-        if (this->room) //chắc chắn rằng room không phải nullptr
-            this->room->setStatus(RoomStatus::Reserved);
     }
 }
 
 void StandardRoomBooking::cancelBooking()
 {
-    if (this->room->getStatus() == RoomStatus::Reserved)
-    {
-        this->room->setStatus(RoomStatus::Available);
-    }
 }
 // hàm resolve thực thi khi và set room/deposit status đúng trạng thái
 void StandardRoomBooking::resolveDeposit()

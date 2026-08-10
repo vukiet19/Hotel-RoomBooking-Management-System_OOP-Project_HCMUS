@@ -41,7 +41,7 @@ public:
     // getbaseprice
     virtual int getBasePrice() const;
 
-    // Hàm này sẽ add observer cho Room, vì room có 4 status là Avaliable, reserved, Occupied và Maintance nên sẽ chứa là 4 biến tựng chưng observer của từng trạng thái, nếu có trạng thái đó thì observer sẽ báo.
+    // Hàm này sẽ add observer cho Room, vì room có 3 status là Available, Occupied và Maintenance nên sẽ chứa là 3 biến tựng chưng observer của từng trạng thái, nếu có trạng thái đó thì observer sẽ báo.
     // void addObserver(Observer *observer);
 
     void setBasePrice(int baseprice);

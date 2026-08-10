@@ -120,7 +120,12 @@ void Backend::loadTableData(QTableWidget *table, const QString &queryStr) {
 
       QTableWidgetItem *item = new QTableWidgetItem(valStr);
 
-      if (valStr.contains("Available", Qt::CaseInsensitive) || valStr == "0" ||
+      if (valStr.compare("Unavailable", Qt::CaseInsensitive) == 0 ||
+          valStr.compare("Occupied", Qt::CaseInsensitive) == 0 ||
+          valStr.compare("CHECKED_IN", Qt::CaseInsensitive) == 0) {
+        item->setForeground(QColor("#dc2626")); // Red text
+        item->setBackground(QColor("#fee2e2")); // Soft red background
+      } else if (valStr.compare("Available", Qt::CaseInsensitive) == 0 || valStr == "0" ||
           valStr.compare("CONFIRMED", Qt::CaseInsensitive) == 0) {
         item->setForeground(QColor("#16a34a")); // Emerald green
         item->setBackground(
@@ -128,12 +133,7 @@ void Backend::loadTableData(QTableWidget *table, const QString &queryStr) {
         QFont font = item->font();
         font.setBold(true);
         item->setFont(font);
-      } else if (valStr.compare("Occupied", Qt::CaseInsensitive) == 0 ||
-                 valStr.compare("CHECKED_IN", Qt::CaseInsensitive) == 0) {
-        item->setForeground(QColor("#dc2626")); // Red text
-        item->setBackground(QColor("#fee2e2")); // Soft red background
-      } else if (valStr.compare("Reserved", Qt::CaseInsensitive) == 0 ||
-                 valStr.compare("UNCONFIRMED", Qt::CaseInsensitive) == 0 ||
+      } else if (valStr.compare("UNCONFIRMED", Qt::CaseInsensitive) == 0 ||
                  valStr.compare("HELD", Qt::CaseInsensitive) == 0) {
         item->setForeground(QColor("#d97706")); // Amber text
         item->setBackground(QColor("#fef3c7")); // Soft amber background

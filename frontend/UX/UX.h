@@ -50,6 +50,7 @@ private:
 
   void showUpdateRoomDialog();
   void showDeleteRoomDialog();
+  void showFilterRoomDialog();
 
   // Service
   void showServiceTab();

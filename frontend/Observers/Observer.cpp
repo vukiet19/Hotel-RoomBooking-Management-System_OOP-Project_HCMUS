@@ -88,9 +88,6 @@ void StatusLogger::onRoomStatusChanged(const RoomEvent &event)
     case RoomStatus::Available:
         statusStr = "Available";
         break;
-    case RoomStatus::Reserved:
-        statusStr = "Reserved";
-        break;
     case RoomStatus::Occupied:
         statusStr = "Occupied";
         break;

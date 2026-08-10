@@ -71,9 +71,9 @@ void MainWindowController::showInventoryTab() {
     msgBox.exec();
   }
 
-  btnAdd->setVisible(true);
-  btnUpdate->setVisible(true);
-  btnDelete->setVisible(true);
+  btnAdd->setVisible(false);
+  btnUpdate->setVisible(false);
+  btnDelete->setVisible(false);
   btnFilter->setVisible(true);
   if (btnAddToBooking) {
     btnAddToBooking->setVisible(false);

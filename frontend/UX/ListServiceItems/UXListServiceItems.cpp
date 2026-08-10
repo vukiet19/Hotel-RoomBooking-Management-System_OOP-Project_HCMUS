@@ -488,6 +488,19 @@ void MainWindowController::showAddServiceDialog() {
               return;
             }
 
+            QString catText = category->currentText();
+            if (catText == "Food" || catText == "Minibar" || catText == "Furniture") {
+                QSqlQuery invQuery(db);
+                invQuery.prepare("INSERT INTO Inventory (item_name, item_type, quantity, price, minimum_quantity_required) "
+                                 "VALUES (:name, :type, :qty, :price, :minReq)");
+                invQuery.bindValue(":name", name->text().trimmed());
+                invQuery.bindValue(":type", catText);
+                invQuery.bindValue(":qty", 0);
+                invQuery.bindValue(":price", basePrice);
+                invQuery.bindValue(":minReq", 5);
+                invQuery.exec();
+            }
+
             dialog.accept();
             showServiceTab();
           });

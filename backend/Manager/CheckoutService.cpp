@@ -2,6 +2,7 @@
 
 #include "DatabaseManager.h"
 #include "cores/Customer/MembershipPolicy.h"
+#include "cores/Service/InventoryService.h"
 
 #include <QDate>
 #include <QDateTime>
@@ -348,6 +349,28 @@ CheckoutResult CheckoutService::checkout(int bookingId,
                           ? updateRoom.lastError().text()
                           : "The booked room could not be released.");
     return result;
+  }
+
+  // Return Furniture to Inventory
+  QSqlQuery getItems(db);
+  getItems.prepare("SELECT b.quantity, "
+                   "COALESCE(s.category, i.type) AS category, "
+                   "COALESCE(s.item_name, i.item_name) AS item_name "
+                   "FROM BookingServiceItems b "
+                   "LEFT JOIN ServiceCatalog s ON b.item_id = s.item_id "
+                   "LEFT JOIN Inventory i ON b.item_id = CAST(i.item_id AS TEXT) "
+                   "WHERE b.booking_id = :bId");
+  getItems.bindValue(":bId", booking->bookingId);
+  if (getItems.exec()) {
+      while (getItems.next()) {
+          QString cat = getItems.value("category").toString();
+          if (cat == "Furniture") {
+              int qty = getItems.value("quantity").toInt();
+              QString sName = getItems.value("item_name").toString();
+              InventoryService invService;
+              invService.releaseItem(sName, qty);
+          }
+      }
   }
 
   // Update customer loyalty points and tier

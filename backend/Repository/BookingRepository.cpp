@@ -626,9 +626,13 @@ bool BookingRepository::remove(int bookingId) {
 
   // Hoàn trả inventory cho các service items trong booking trước khi xoá
   QSqlQuery getItems(db);
-  getItems.prepare("SELECT b.quantity, s.category, s.item_name, s.linked_inventory_id "
+  getItems.prepare("SELECT b.quantity, "
+                   "COALESCE(s.category, i.type) AS category, "
+                   "COALESCE(s.item_name, i.item_name) AS item_name, "
+                   "s.linked_inventory_id "
                    "FROM BookingServiceItems b "
                    "LEFT JOIN ServiceCatalog s ON b.item_id = s.item_id "
+                   "LEFT JOIN Inventory i ON b.item_id = CAST(i.item_id AS TEXT) "
                    "WHERE b.booking_id = :bId");
   getItems.bindValue(":bId", bookingId);
   if (getItems.exec()) {

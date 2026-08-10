@@ -304,9 +304,6 @@ void MainWindowController::onRoomStatusObserved(const QString &roomId,
   case RoomStatus::Available:
     statusStr = "Available";
     break;
-  case RoomStatus::Reserved:
-    statusStr = "Reserved";
-    break;
   case RoomStatus::Occupied:
     statusStr = "Occupied";
     break;

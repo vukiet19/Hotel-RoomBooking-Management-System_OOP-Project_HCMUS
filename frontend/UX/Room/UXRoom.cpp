@@ -63,26 +63,14 @@ void MainWindowController::showRoomTab() {
   connect(btnDelete, &QPushButton::clicked, this,
           &MainWindowController::showDeleteRoomDialog);
 
-  connect(btnFilter, &QPushButton::clicked, this, [=]() {
-    QString roomQuery = R"(
-            SELECT 
-                room_id AS "Room ID",
-                room_number AS "Room Number",
-                room_type AS "Type",
-                status AS "Status",
-                base_price AS "Price",
-                number_people AS "Number People"
-            FROM ListRooms
-            ORDER BY room_type, room_number
-        )";
-    Backend::loadTableData(tableRoom, roomQuery);
-  });
+  connect(btnFilter, &QPushButton::clicked, this,
+          &MainWindowController::showFilterRoomDialog);
 }
 
 void MainWindowController::showAddRoomDialog() {
   QDialog *dialog = new QDialog(this);
   dialog->setWindowTitle("Add room");
-  dialog->setFixedSize(420, 500);
+  dialog->setFixedSize(420, 550);
 
   dialog->setStyleSheet(
       "QDialog { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 "
@@ -117,7 +105,14 @@ void MainWindowController::showAddRoomDialog() {
       "}"
       "QLineEdit:hover, QComboBox:hover { border: 2px solid #0284c7; }"
       "QLineEdit:focus, QComboBox:focus { border: 2px solid #0369a1; "
-      "background-color: #f0f9ff; }";
+      "background-color: #f0f9ff; }"
+      "QComboBox::drop-down { border: none; width: 28px; }"
+      "QComboBox::down-arrow { image: none; border-left: 5px solid "
+      "transparent; border-right: 5px solid transparent; border-top: 7px "
+      "solid #0284c7; margin-right: 8px; }"
+      "QComboBox QAbstractItemView { background-color: #ffffff; color: #0f172a; "
+      "border: 1px solid #38bdf8; selection-background-color: #f0f9ff; "
+      "selection-color: #0369a1; }";
 
   QLineEdit *txtId = new QLineEdit(dialog);
   txtId->setPlaceholderText("EX: R101, R102...");
@@ -132,7 +127,7 @@ void MainWindowController::showAddRoomDialog() {
   cbType->setStyleSheet(inputStyle);
 
   QComboBox *cbStatus = new QComboBox(dialog);
-  cbStatus->addItems({"Available", "Reserved", "Occupied", "Maintenance"});
+  cbStatus->addItems({"Available", "Maintenance"});
   cbStatus->setStyleSheet(inputStyle);
 
   QLineEdit *txtPrice = new QLineEdit(dialog);
@@ -196,9 +191,7 @@ void MainWindowController::showAddRoomDialog() {
 
     QString statusText = cbStatus->currentText();
     RoomStatus statusEnum = RoomStatus::Available;
-    if (statusText == "Reserved")
-      statusEnum = RoomStatus::Reserved;
-    else if (statusText == "Occupied")
+    if (statusText == "Occupied")
       statusEnum = RoomStatus::Occupied;
     else if (statusText == "Maintenance")
       statusEnum = RoomStatus::Maintenance;
@@ -236,7 +229,19 @@ void MainWindowController::showUpdateRoomDialog() {
   QString currentId = tableRoom->item(currentRow, 0)->text();
   QString currentNumber = tableRoom->item(currentRow, 1)->text();
   QString currentType = tableRoom->item(currentRow, 2)->text();
+  
+  if (currentType == "StandardRoom") currentType = "Standard";
+  else if (currentType == "VIPRoom") currentType = "VIP";
+  else if (currentType == "PresidentialSuite" || currentType == "Presidential") currentType = "President";
+
   QString currentStatus = tableRoom->item(currentRow, 3)->text();
+
+  if (currentStatus == "Occupied") {
+    QMessageBox::warning(this, "Room Occupied",
+                         "Cannot update an occupied room!");
+    return;
+  }
+
   QString currentPrice = tableRoom->item(currentRow, 4)->text();
   QString currentPeople = tableRoom->item(currentRow, 5)->text();
 
@@ -271,7 +276,14 @@ void MainWindowController::showUpdateRoomDialog() {
       "}"
       "QLineEdit:hover, QComboBox:hover { border: 2px solid #0284c7; }"
       "QLineEdit:focus, QComboBox:focus { border: 2px solid #0369a1; "
-      "background-color: #f0f9ff; }";
+      "background-color: #f0f9ff; }"
+      "QComboBox::drop-down { border: none; width: 28px; }"
+      "QComboBox::down-arrow { image: none; border-left: 5px solid "
+      "transparent; border-right: 5px solid transparent; border-top: 7px "
+      "solid #0284c7; margin-right: 8px; }"
+      "QComboBox QAbstractItemView { background-color: #ffffff; color: #0f172a; "
+      "border: 1px solid #38bdf8; selection-background-color: #f0f9ff; "
+      "selection-color: #0369a1; }";
 
   QLineEdit *txtId = new QLineEdit(currentId, updateDialog);
   txtId->setReadOnly(true);
@@ -286,7 +298,7 @@ void MainWindowController::showUpdateRoomDialog() {
   cbType->setStyleSheet(inputStyle);
 
   QComboBox *cbStatus = new QComboBox(updateDialog);
-  cbStatus->addItems({"Available", "Reserved", "Occupied", "Maintenance"});
+  cbStatus->addItems({"Available", "Maintenance"});
   cbStatus->setCurrentText(currentStatus);
   cbStatus->setStyleSheet(inputStyle);
 
@@ -331,9 +343,7 @@ void MainWindowController::showUpdateRoomDialog() {
 
     QString statusText = cbStatus->currentText();
     RoomStatus statusEnum = RoomStatus::Available;
-    if (statusText == "Reserved")
-      statusEnum = RoomStatus::Reserved;
-    else if (statusText == "Occupied")
+    if (statusText == "Occupied")
       statusEnum = RoomStatus::Occupied;
     else if (statusText == "Maintenance")
       statusEnum = RoomStatus::Maintenance;
@@ -370,6 +380,13 @@ void MainWindowController::showDeleteRoomDialog() {
     return;
   }
 
+  QString currentStatus = tableRoom->item(currentRow, 3)->text();
+  if (currentStatus == "Occupied") {
+    QMessageBox::warning(this, "Room Occupied",
+                         "Cannot delete an occupied room!");
+    return;
+  }
+
   QString roomId = tableRoom->item(currentRow, 0)->text();
   QString roomNum = tableRoom->item(currentRow, 1)->text();
 
@@ -391,4 +408,150 @@ void MainWindowController::showDeleteRoomDialog() {
                             "Failed to delete room from database.");
     }
   }
+}
+
+void MainWindowController::showFilterRoomDialog() {
+  QDialog *dialog = new QDialog(this);
+  dialog->setWindowTitle("Filter Rooms");
+  dialog->setFixedSize(440, 480);
+  dialog->setStyleSheet(
+      "QDialog { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 "
+      "#f0f9ff, stop:1 #ffffff); }"
+      "QLabel { color: #1e293b; font-weight: bold; font-size: 14px; }");
+
+  QVBoxLayout *layout = new QVBoxLayout(dialog);
+  layout->setContentsMargins(30, 30, 30, 30);
+
+  QLabel *titleLabel = new QLabel("Filter Rooms", dialog);
+  titleLabel->setStyleSheet("font-size: 20px; font-weight: bold; color: "
+                            "#3730a3; margin-bottom: 15px;");
+  layout->addWidget(titleLabel, 0, Qt::AlignCenter);
+
+  QFormLayout *form = new QFormLayout();
+  form->setSpacing(12);
+
+  QString inputStyle =
+      "QLineEdit, QComboBox {"
+      "   background-color: #ffffff; border: 2px solid #38bdf8; "
+      "   border-radius: 8px; padding: 10px; font-size: 14px; color: #0f172a; "
+      "}"
+      "QLineEdit:hover, QComboBox:hover { border: 2px solid #0284c7; }"
+      "QLineEdit:focus, QComboBox:focus { border: 2px solid #0369a1; "
+      "background-color: #f0f9ff; }"
+      "QComboBox::drop-down { border: none; width: 28px; }"
+      "QComboBox::down-arrow { image: none; border-left: 5px solid "
+      "transparent; border-right: 5px solid transparent; border-top: 7px "
+      "solid #0284c7; margin-right: 8px; }"
+      "QComboBox QAbstractItemView { background-color: #ffffff; color: #0f172a; "
+      "border: 1px solid #38bdf8; selection-background-color: #f0f9ff; "
+      "selection-color: #0369a1; }";
+
+  QLineEdit *txtId = new QLineEdit(dialog);
+  txtId->setPlaceholderText("ID contains...");
+  txtId->setStyleSheet(inputStyle);
+
+  QLineEdit *txtNumber = new QLineEdit(dialog);
+  txtNumber->setPlaceholderText("Room number contains...");
+  txtNumber->setStyleSheet(inputStyle);
+
+  QComboBox *cbType = new QComboBox(dialog);
+  cbType->addItems({"All", "Standard", "VIP", "President"});
+  cbType->setStyleSheet(inputStyle);
+
+  QComboBox *cbStatus = new QComboBox(dialog);
+  cbStatus->addItems({"All", "Available", "Occupied", "Maintenance"});
+  cbStatus->setStyleSheet(inputStyle);
+
+  QLineEdit *txtMinPrice = new QLineEdit(dialog);
+  txtMinPrice->setPlaceholderText("Min price...");
+  txtMinPrice->setStyleSheet(inputStyle);
+
+  QLineEdit *txtMaxPrice = new QLineEdit(dialog);
+  txtMaxPrice->setPlaceholderText("Max price...");
+  txtMaxPrice->setStyleSheet(inputStyle);
+
+  form->addRow("Room ID:", txtId);
+  form->addRow("Room Number:", txtNumber);
+  form->addRow("Room Type:", cbType);
+  form->addRow("Status:", cbStatus);
+  form->addRow("Min Price:", txtMinPrice);
+  form->addRow("Max Price:", txtMaxPrice);
+  layout->addLayout(form);
+
+  QHBoxLayout *buttonLayout = new QHBoxLayout();
+  buttonLayout->setContentsMargins(0, 15, 0, 0);
+  QPushButton *btnCancel = new QPushButton("Cancel", dialog);
+  QPushButton *btnReset = new QPushButton("Reset", dialog);
+  QPushButton *btnApply = new QPushButton("Apply Filter", dialog);
+
+  btnCancel->setStyleSheet("background-color: #cbd5e1; color: #475569; border: none; border-radius: 8px; padding: 10px 0; font-size: 15px; font-weight: bold;");
+  btnReset->setStyleSheet("background-color: #cbd5e1; color: #475569; border: none; border-radius: 8px; padding: 10px 0; font-size: 15px; font-weight: bold;");
+  btnApply->setStyleSheet("QPushButton { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #10b981, stop:1 #059669); color: white; border: none; border-radius: 8px; padding: 10px 0; font-size: 15px; font-weight: bold; } QPushButton:hover { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #059669, stop:1 #047857); }");
+
+  btnCancel->setCursor(Qt::PointingHandCursor);
+  btnReset->setCursor(Qt::PointingHandCursor);
+  btnApply->setCursor(Qt::PointingHandCursor);
+
+  buttonLayout->addWidget(btnCancel);
+  buttonLayout->addWidget(btnReset);
+  buttonLayout->addWidget(btnApply);
+  layout->addLayout(buttonLayout);
+
+  connect(btnCancel, &QPushButton::clicked, dialog, &QDialog::reject);
+  
+  connect(btnReset, &QPushButton::clicked, [=]() {
+    showRoomTab();
+    dialog->accept();
+  });
+
+  connect(btnApply, &QPushButton::clicked, [=]() {
+    QString queryStr = R"(
+        SELECT 
+            room_id AS "Room ID",
+            room_number AS "Room Number",
+            room_type AS "Type",
+            status AS "Status",
+            base_price AS "Price",
+            number_people AS "Number People"
+        FROM ListRooms
+        WHERE 1=1
+    )";
+
+    if (!txtId->text().trimmed().isEmpty()) {
+      queryStr += QString(" AND room_id LIKE '%%1%'").arg(txtId->text().trimmed());
+    }
+    if (!txtNumber->text().trimmed().isEmpty()) {
+      queryStr += QString(" AND room_number LIKE '%%1%'").arg(txtNumber->text().trimmed());
+    }
+    
+    QString typeFilter = cbType->currentText();
+    if (typeFilter != "All") {
+      if (typeFilter == "Standard") {
+        queryStr += " AND (room_type = 'Standard' OR room_type = 'StandardRoom')";
+      } else if (typeFilter == "VIP") {
+        queryStr += " AND (room_type = 'VIP' OR room_type = 'VIPRoom')";
+      } else if (typeFilter == "President") {
+        queryStr += " AND (room_type = 'President' OR room_type = 'PresidentialSuite')";
+      }
+    }
+    
+    if (cbStatus->currentText() != "All") {
+      queryStr += QString(" AND status = '%1'").arg(cbStatus->currentText());
+    }
+
+    if (!txtMinPrice->text().trimmed().isEmpty()) {
+      queryStr += QString(" AND base_price >= %1").arg(txtMinPrice->text().trimmed());
+    }
+    if (!txtMaxPrice->text().trimmed().isEmpty()) {
+      queryStr += QString(" AND base_price <= %1").arg(txtMaxPrice->text().trimmed());
+    }
+    
+    queryStr += " ORDER BY room_type, room_number";
+
+    Backend::loadTableData(tableRoom, queryStr);
+    dialog->accept();
+  });
+
+  dialog->exec();
+  dialog->deleteLater();
 }
