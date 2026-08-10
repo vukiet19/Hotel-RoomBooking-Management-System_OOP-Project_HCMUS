@@ -25,6 +25,7 @@ struct CheckoutBookingPreview {
   int nights = 0;
   double roomCharge = 0.0;
   double serviceCharge = 0.0;
+  double damageCharge = 0.0;
   double discount = 0.0;
   double deposit = 0.0;
   double totalAmount = 0.0;

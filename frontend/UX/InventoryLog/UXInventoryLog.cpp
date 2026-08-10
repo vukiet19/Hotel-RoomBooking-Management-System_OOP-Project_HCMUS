@@ -24,7 +24,6 @@ void MainWindowController::showInventoryLogTab() {
             l.log_id AS "Log ID", 
             l.item_id AS "Item ID", 
             CASE 
-                WHEN i.item_name IS NOT NULL AND l.service_name IS NOT NULL AND l.action_type = 'DAMAGE' THEN i.item_name || ' (' || l.service_name || ')'
                 WHEN i.item_name IS NOT NULL THEN i.item_name
                 ELSE COALESCE(l.service_name, 'Unknown Item')
             END AS "Item Name", 
@@ -119,7 +118,6 @@ void MainWindowController::FilterInventoryLogClick() {
   QString baseSelect = R"(
         SELECT l.log_id AS 'Log ID', l.item_id AS 'Item ID',
                CASE 
-                   WHEN i.item_name IS NOT NULL AND l.service_name IS NOT NULL AND l.action_type = 'DAMAGE' THEN i.item_name || ' (' || l.service_name || ')'
                    WHEN i.item_name IS NOT NULL THEN i.item_name
                    ELSE COALESCE(l.service_name, 'Unknown Item')
                END AS 'Item Name',

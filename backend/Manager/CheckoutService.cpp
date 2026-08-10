@@ -187,6 +187,7 @@ CheckoutService::loadBooking(int bookingId, bool activeOnly,
   QSqlQuery servicesQuery(db);
   servicesQuery.prepare(R"(
     SELECT COALESCE(c.item_name, i.item_name, bsi.item_id) AS item_name,
+           c.category,
            bsi.quantity,
            bsi.final_price
       FROM BookingServiceItems bsi
@@ -209,6 +210,11 @@ CheckoutService::loadBooking(int bookingId, bool activeOnly,
     double finalPrice = servicesQuery.value("final_price").toDouble();
     service.unitPrice =
         service.quantity > 0 ? (finalPrice / service.quantity) : 0.0;
+        
+    QString category = servicesQuery.value("category").toString();
+    if (category.compare("Damage", Qt::CaseInsensitive) == 0) {
+      booking.damageCharge += finalPrice;
+    }
 
     booking.services.append(service);
     booking.serviceCharge += finalPrice;
@@ -363,7 +369,8 @@ CheckoutResult CheckoutService::checkout(int bookingId,
       return result;
     }
   } else if (booking->customerId > 0) {
-    int bonusPoints = static_cast<int>(booking->totalAmount / 1000000.0);
+    double eligibleAmount = qMax(0.0, booking->totalAmount - booking->damageCharge);
+    int bonusPoints = static_cast<int>(eligibleAmount / 1000000.0);
     if (bonusPoints > 0) {
       int currentPoints = 0;
       int currentTier = 0;

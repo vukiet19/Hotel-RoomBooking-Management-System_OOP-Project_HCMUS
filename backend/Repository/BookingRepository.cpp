@@ -11,6 +11,7 @@
 #include <QSqlQuery>
 #include <QVariant>
 #include <QtSql/QSqlError>
+#include "cores/Service/InventoryService.h"
 
 // hàm để chuyển đổi kiểu enum class sang dạng database string hiểu đc
 static QString statusToString(BookingStatus status) {
@@ -622,6 +623,34 @@ bool BookingRepository::remove(int bookingId) {
   }
 
   ServiceItemRepository serviceRepo;
+
+  // Hoàn trả inventory cho các service items trong booking trước khi xoá
+  QSqlQuery getItems(db);
+  getItems.prepare("SELECT b.quantity, s.category, s.item_name, s.linked_inventory_id "
+                   "FROM BookingServiceItems b "
+                   "LEFT JOIN ServiceCatalog s ON b.item_id = s.item_id "
+                   "WHERE b.booking_id = :bId");
+  getItems.bindValue(":bId", bookingId);
+  if (getItems.exec()) {
+      while (getItems.next()) {
+          QString cat = getItems.value("category").toString();
+          int qty = getItems.value("quantity").toInt();
+          QString sName = getItems.value("item_name").toString();
+          QVariant linkedId = getItems.value("linked_inventory_id");
+
+          InventoryService invService;
+          if (cat == "Food" || cat == "Minibar" || cat == "Furniture") {
+              invService.releaseItem(sName, qty);
+          } else if (cat == "Damage") {
+              int invId = -1;
+              if (!linkedId.isNull() && linkedId.toInt() > 0) {
+                  invId = linkedId.toInt();
+              }
+              invService.releaseDamageItem(sName, qty, invId);
+          }
+      }
+  }
+
   serviceRepo.removeItemsByBookingId(bookingId);
 
   // xoá booking

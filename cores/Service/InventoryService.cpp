@@ -185,7 +185,7 @@ bool InventoryService::damageItem(const QString &itemName, int quantity,
   if (!foundInInventory) {
     // Fallback 2: Fuzzy match cho các dịch vụ Damage với Furniture
     // (Xử lý trường hợp data cũ không có linked_inventory_id)
-    query.prepare("SELECT item_id, item_name FROM Inventory WHERE category = 'Furniture'");
+    query.prepare("SELECT item_id, item_name FROM Inventory WHERE item_type = 'Furniture'");
     if (query.exec()) {
       QString lowerItem = itemName.toLower();
       QString coreItemName = lowerItem;
@@ -269,6 +269,105 @@ bool InventoryService::damageItem(const QString &itemName, int quantity,
   qDebug() << "SUCCESS: Damage recorded and logged for:" << itemName
            << "x" << quantity
            << (foundInInventory ? "(inventory deducted)" : "(log only, no inventory)");
+  return true;
+}
+
+bool InventoryService::releaseDamageItem(const QString& itemName, int quantity, int linkedInventoryId) {
+  QSqlDatabase db = DatabaseManager::instance().database();
+  QSqlQuery query(db);
+
+  qDebug() << "[DAMAGE_RELEASE] releaseDamageItem() called:"
+           << "serviceName=" << itemName
+           << "quantity=" << quantity
+           << "linkedInventoryId=" << linkedInventoryId;
+
+  db.transaction();
+
+  int itemId = -1;
+  bool foundInInventory = false;
+
+  if (linkedInventoryId > 0) {
+    query.prepare("SELECT item_id, item_name FROM Inventory WHERE item_id = :id");
+    query.bindValue(":id", linkedInventoryId);
+    if (query.exec() && query.next()) {
+      itemId = linkedInventoryId;
+      foundInInventory = true;
+    }
+  }
+
+  if (!foundInInventory) {
+    query.prepare("SELECT item_id FROM Inventory WHERE item_name = :name");
+    query.bindValue(":name", itemName);
+    if (query.exec() && query.next()) {
+      itemId = query.value(0).toInt();
+      foundInInventory = true;
+    }
+  }
+
+  if (!foundInInventory) {
+    query.prepare("SELECT item_id, item_name FROM Inventory WHERE item_type = 'Furniture'");
+    if (query.exec()) {
+      QString lowerItem = itemName.toLower();
+      QString coreItemName = lowerItem;
+      if (coreItemName.startsWith("hư ")) coreItemName = coreItemName.mid(3).trimmed();
+      else if (coreItemName.startsWith("hu ")) coreItemName = coreItemName.mid(3).trimmed();
+
+      while (query.next()) {
+        QString invName = query.value("item_name").toString();
+        QString lowerInv = invName.toLower();
+        if ((!coreItemName.isEmpty() && lowerInv.contains(coreItemName)) || 
+            lowerItem.contains(lowerInv)) {
+          itemId = query.value("item_id").toInt();
+          foundInInventory = true;
+          break;
+        }
+      }
+    }
+  }
+
+  if (foundInInventory) {
+    query.prepare(
+        "UPDATE Inventory SET quantity = quantity + :qty WHERE item_id = :id");
+    query.bindValue(":qty", quantity);
+    query.bindValue(":id", itemId);
+    if (!query.exec()) {
+      qDebug() << "ERROR: Failed to restore damaged inventory quantity:"
+               << query.lastError().text();
+      db.rollback();
+      return false;
+    }
+  }
+
+  QString currentDate =
+      QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss");
+
+  if (foundInInventory) {
+    query.prepare(
+        "INSERT INTO InventoryLog (item_id, quantity, action_type, date, service_name) "
+        "VALUES (:id, :qty, 'RELEASE', :date, :sname)");
+    query.bindValue(":id", itemId);
+    query.bindValue(":qty", quantity);
+    query.bindValue(":date", currentDate);
+    query.bindValue(":sname", itemName);
+  } else {
+    query.prepare(
+        "INSERT INTO InventoryLog (item_id, quantity, action_type, date, service_name) "
+        "VALUES (NULL, :qty, 'RELEASE', :date, :sname)");
+    query.bindValue(":qty", quantity);
+    query.bindValue(":date", currentDate);
+    query.bindValue(":sname", itemName);
+  }
+
+  if (!query.exec()) {
+    qDebug() << "ERROR: Failed to log RELEASE action for damage:"
+             << query.lastError().text();
+    db.rollback();
+    return false;
+  }
+
+  db.commit();
+  qDebug() << "SUCCESS: Damage released and logged for:" << itemName
+           << "x" << quantity;
   return true;
 }
 
