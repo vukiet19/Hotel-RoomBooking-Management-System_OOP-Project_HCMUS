@@ -614,11 +614,15 @@ void CheckoutPage::showConfirmDialog() {
     return;
   }
 
-  QMessageBox::information(this, "Checkout Success",
-                           QString("Checkout processed successfully. Bill #%1 "
-                                   "was created and room %2 is now available.")
-                               .arg(result.billId)
-                               .arg(result.booking.roomNumber));
+  const QString successMessage = result.booking.roomNumber.trimmed().isEmpty()
+                                     ? QString("Checkout processed successfully. Bill #%1 "
+                                               "was created.")
+                                           .arg(result.billId)
+                                     : QString("Checkout processed successfully. Bill #%1 "
+                                               "was created and room %2 is now available.")
+                                           .arg(result.billId)
+                                           .arg(result.booking.roomNumber);
+  QMessageBox::information(this, "Checkout Success", successMessage);
   loadBookings();
   populateBookingTable(searchEdit->text());
 }

@@ -339,16 +339,22 @@ CheckoutResult CheckoutService::checkout(int bookingId,
     return result;
   }
 
-  QSqlQuery updateRoom(db);
-  updateRoom.prepare("UPDATE ListRooms SET status = 'Available' "
-                     "WHERE room_number = :room_number OR room_id = :room_id");
-  updateRoom.bindValue(":room_id", booking->roomId);
-  updateRoom.bindValue(":room_number", booking->roomNumber);
-  if (!updateRoom.exec() || updateRoom.numRowsAffected() < 1) {
-    rollbackWithError(updateRoom.lastError().isValid()
-                          ? updateRoom.lastError().text()
-                          : "The booked room could not be released.");
-    return result;
+  // A walk-in tab has no associated room, so it must not try to release one.
+  // Standard bookings still require the booked room to be released successfully.
+  const bool hasBookedRoom = !booking->roomId.trimmed().isEmpty() ||
+                             !booking->roomNumber.trimmed().isEmpty();
+  if (hasBookedRoom) {
+    QSqlQuery updateRoom(db);
+    updateRoom.prepare("UPDATE ListRooms SET status = 'Available' "
+                       "WHERE room_number = :room_number OR room_id = :room_id");
+    updateRoom.bindValue(":room_id", booking->roomId);
+    updateRoom.bindValue(":room_number", booking->roomNumber);
+    if (!updateRoom.exec() || updateRoom.numRowsAffected() < 1) {
+      rollbackWithError(updateRoom.lastError().isValid()
+                            ? updateRoom.lastError().text()
+                            : "The booked room could not be released.");
+      return result;
+    }
   }
 
   // Return Furniture to Inventory
