@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\Duy\OneDrive\Desktop\Hotel Management Project\Clone\Hotel-RoomBooking-Management-System_OOP-Project_HCMUS\build\CMakeFiles\c636c3ada88686ca9215ba17b184faa6\timestamp_(CONFIG).rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Duy\OneDrive\Desktop\Hotel Management Project\Clone\Hotel-RoomBooking-Management-System_OOP-Project_HCMUS\build\CMakeFiles\28ebc2725eb6624642d38dd23d617ceb\Hotel_Management_autogen.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Duy\OneDrive\Desktop\Hotel Management Project\Clone\Hotel-RoomBooking-Management-System_OOP-Project_HCMUS\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="C:\Users\Duy\OneDrive\Desktop\Hotel Management Project\Clone\Hotel-RoomBooking-Management-System_OOP-Project_HCMUS\build\CMakeFiles\Hotel_Management_autogen" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{0C7C5039-30A4-32B1-95C4-74EA14330762}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

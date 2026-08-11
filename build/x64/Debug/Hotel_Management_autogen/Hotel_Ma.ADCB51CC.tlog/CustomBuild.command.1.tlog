@@ -1,0 +1,40 @@
+^C:\USERS\DUY\ONEDRIVE\DESKTOP\HOTEL MANAGEMENT PROJECT\CLONE\HOTEL-ROOMBOOKING-MANAGEMENT-SYSTEM_OOP-PROJECT_HCMUS\BUILD\CMAKEFILES\C636C3ADA88686CA9215BA17B184FAA6\TIMESTAMP_(CONFIG).RULE
+setlocal
+cd "C:\Users\Duy\OneDrive\Desktop\Hotel Management Project\Clone\Hotel-RoomBooking-Management-System_OOP-Project_HCMUS\build"
+if %errorlevel% neq 0 goto :cmEnd
+C:
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E cmake_autogen "C:/Users/Duy/OneDrive/Desktop/Hotel Management Project/Clone/Hotel-RoomBooking-Management-System_OOP-Project_HCMUS/build/CMakeFiles/Hotel_Management_autogen.dir/AutogenInfo.json" Debug
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch "C:/Users/Duy/OneDrive/Desktop/Hotel Management Project/Clone/Hotel-RoomBooking-Management-System_OOP-Project_HCMUS/build/Hotel_Management_autogen/timestamp_Debug"
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E cmake_transform_depfile "Visual Studio 17 2022" MSBuildAdditionalInputs "C:/Users/Duy/OneDrive/Desktop/Hotel Management Project/Clone/Hotel-RoomBooking-Management-System_OOP-Project_HCMUS" "C:/Users/Duy/OneDrive/Desktop/Hotel Management Project/Clone/Hotel-RoomBooking-Management-System_OOP-Project_HCMUS" "C:/Users/Duy/OneDrive/Desktop/Hotel Management Project/Clone/Hotel-RoomBooking-Management-System_OOP-Project_HCMUS/build" "C:/Users/Duy/OneDrive/Desktop/Hotel Management Project/Clone/Hotel-RoomBooking-Management-System_OOP-Project_HCMUS/build" "C:/Users/Duy/OneDrive/Desktop/Hotel Management Project/Clone/Hotel-RoomBooking-Management-System_OOP-Project_HCMUS/build/Hotel_Management_autogen/deps_Debug" "C:/Users/Duy/OneDrive/Desktop/Hotel Management Project/Clone/Hotel-RoomBooking-Management-System_OOP-Project_HCMUS/build/CMakeFiles/d/1fa281095ac8cb691909914aae9360ca35d250462f5b2301e30585daad285109.AdditionalInputs"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\DUY\ONEDRIVE\DESKTOP\HOTEL MANAGEMENT PROJECT\CLONE\HOTEL-ROOMBOOKING-MANAGEMENT-SYSTEM_OOP-PROJECT_HCMUS\BUILD\CMAKEFILES\28EBC2725EB6624642D38DD23D617CEB\HOTEL_MANAGEMENT_AUTOGEN.RULE
+setlocal
+cd "C:\Users\Duy\OneDrive\Desktop\Hotel Management Project\Clone\Hotel-RoomBooking-Management-System_OOP-Project_HCMUS\build"
+if %errorlevel% neq 0 goto :cmEnd
+C:
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\DUY\ONEDRIVE\DESKTOP\HOTEL MANAGEMENT PROJECT\CLONE\HOTEL-ROOMBOOKING-MANAGEMENT-SYSTEM_OOP-PROJECT_HCMUS\CMAKELISTS.TXT
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/Duy/OneDrive/Desktop/Hotel Management Project/Clone/Hotel-RoomBooking-Management-System_OOP-Project_HCMUS" "-BC:/Users/Duy/OneDrive/Desktop/Hotel Management Project/Clone/Hotel-RoomBooking-Management-System_OOP-Project_HCMUS/build" --check-stamp-file "C:/Users/Duy/OneDrive/Desktop/Hotel Management Project/Clone/Hotel-RoomBooking-Management-System_OOP-Project_HCMUS/build/CMakeFiles/generate.stamp"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
